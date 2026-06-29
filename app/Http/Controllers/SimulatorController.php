@@ -299,7 +299,7 @@ class SimulatorController extends Controller
     public function finalizeTest($vin)
     {
         $vehicle = Vehicle::where('vin_number', strtoupper($vin))->firstOrFail();
-        
+
         // Count failed tests
         $failedCount = SensorLog::where('vehicle_id', $vehicle->id)
             ->where('status', 'Fail')
@@ -314,5 +314,22 @@ class SimulatorController extends Controller
             'message' => "Vehicle updated to: {$vehicle->production_status}",
             'report_url' => route('simulator.report', $vin),
         ]);
+    }
+
+    public function retest($vin)
+    {
+        $vehicle = \App\Models\Vehicle::where('vin_number', $vin)->firstOrFail();
+
+        // Fitur Utama Modul Rework: 
+        // Kita melakukan "Soft Delete" pada sensor logs lama. 
+        // Data lama tetap ada di database untuk riwayat (tidak ter-overwrite), 
+        // tapi sistem menganggap mobil ini siap untuk tes sensor baru.
+        \App\Models\SensorLog::where('vehicle_id', $vehicle->id)->delete();
+
+        // Kembalikan status kendaraan ke antrean tes
+        $vehicle->update(['production_status' => 'Testing In-Progress']);
+
+        return redirect()->route('simulator.show', ['vin' => $vin])
+            ->with('success', 'Modul Re-Test Aktif: Silakan lakukan pengujian ulang.');
     }
 }

@@ -18,3 +18,5 @@ Route::get('/simulator/{vin}/report', [SimulatorController::class, 'generateRepo
 
 // US 3.5: Finalize Test & Update Production Status
 Route::post('/simulator/{vin}/finalize', [SimulatorController::class, 'finalizeTest'])->name('simulator.finalize');
+
+Route::post('/simulator/{vin}/retest', [App\Http\Controllers\SimulatorController::class, 'retest'])->name('simulator.retest');

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -157,13 +158,25 @@
         }
 
         @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
         }
 
         @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
         }
 
         .status-timestamp {
@@ -471,6 +484,7 @@
 
         /* ====== RESPONSIVE ====== */
         @media (max-width: 768px) {
+
             .simulator-header,
             .simulator-content,
             .simulator-footer {
@@ -534,6 +548,7 @@
         }
     </style>
 </head>
+
 <body>
     <div class="simulator-container">
         <!-- HEADER SECTION -->
@@ -599,22 +614,21 @@
                     <div class="slider-group">
                         <label class="slider-label">Voltage ({{ $profile['unit'] }})</label>
                         @php
-                            // Calculate slider range: extend by 30% of the safe range width
-                            $rangeWidth = $profile['max_voltage'] - $profile['min_voltage'];
-                            $extension = $rangeWidth * 0.30;
-                            $sliderMin = $profile['min_voltage'] - $extension;
-                            $sliderMax = $profile['max_voltage'] + $extension;
-                            $initialValue = ($profile['min_voltage'] + $profile['max_voltage']) / 2;
+                        // Calculate slider range: extend by 30% of the safe range width
+                        $rangeWidth = $profile['max_voltage'] - $profile['min_voltage'];
+                        $extension = $rangeWidth * 0.30;
+                        $sliderMin = $profile['min_voltage'] - $extension;
+                        $sliderMax = $profile['max_voltage'] + $extension;
+                        $initialValue = ($profile['min_voltage'] + $profile['max_voltage']) / 2;
                         @endphp
-                        <input 
-                            type="range" 
+                        <input
+                            type="range"
                             class="component-slider"
                             data-component="{{ $profile['component_name'] }}"
-                            min="{{ round($sliderMin, 2) }}" 
-                            max="{{ round($sliderMax, 2) }}" 
+                            min="{{ round($sliderMin, 2) }}"
+                            max="{{ round($sliderMax, 2) }}"
                             step="0.1"
-                            value="{{ round($initialValue, 2) }}"
-                        >
+                            value="{{ round($initialValue, 2) }}">
 
                         <div class="slider-value-display">
                             <span class="slider-value-label">Current Value</span>
@@ -628,6 +642,13 @@
             <!-- ACTIONS SECTION -->
             <div class="actions-section">
                 <button class="btn-reset" onclick="resetSimulator()">Reset Simulation</button>
+                <!-- Tambahkan ini di bawah tombol Reset/Submit -->
+                <form action="{{ route('simulator.retest', $vehicle->vin_number) }}" method="POST" style="margin-top: 15px;">
+                    @csrf
+                    <button type="submit" class="btn btn-warning" style="background-color: #ffc107; color: black; padding: 10px 20px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">
+                        RE-TEST KENDARAAN (Rework Module)
+                    </button>
+                </form>
                 <button class="btn-submit" id="submitBtn" onclick="submitTestData()">Submit Test Data</button>
                 <button class="btn-finalize" id="finalizeBtn" onclick="finalizeAndReport()" style="display:none;">Finalize & Download Report</button>
             </div>
@@ -683,7 +704,10 @@
                 this.components[componentName].currentValue = value;
 
                 // Check if value is strictly outside safe bounds
-                const { minVoltage, maxVoltage } = this.components[componentName];
+                const {
+                    minVoltage,
+                    maxVoltage
+                } = this.components[componentName];
                 const isAnomaly = value < minVoltage || value > maxVoltage;
                 this.components[componentName].isAnomaly = isAnomaly;
 
@@ -859,40 +883,40 @@
 
             // Send to backend
             fetch('/simulator/submit', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
-                    'Accept': 'application/json',
-                },
-                body: JSON.stringify(payload),
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    alert('✅ Test results saved successfully!\n\n' + data.message + '\nLogs saved: ' + data.logs_count);
-                    submitBtn.textContent = '✓ Submitted';
-                    document.getElementById('finalizeBtn').style.display = 'block';
-                } else {
-                    alert('❌ Error: ' + data.message);
-                    submitBtn.textContent = 'Submit Test Data';
-                    submitBtn.disabled = false;
-                }
-            })
-            .catch(error => {
-                console.error('Submission error:', error);
-                alert('❌ Network error: Could not submit test data.');
-                submitBtn.textContent = 'Submit Test Data';
-                submitBtn.disabled = false;
-            })
-            .finally(() => {
-                setTimeout(() => {
-                    if (submitBtn.textContent === '✓ Submitted') {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify(payload),
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('✅ Test results saved successfully!\n\n' + data.message + '\nLogs saved: ' + data.logs_count);
+                        submitBtn.textContent = '✓ Submitted';
+                        document.getElementById('finalizeBtn').style.display = 'block';
+                    } else {
+                        alert('❌ Error: ' + data.message);
                         submitBtn.textContent = 'Submit Test Data';
                         submitBtn.disabled = false;
                     }
-                }, 3000);
-            });
+                })
+                .catch(error => {
+                    console.error('Submission error:', error);
+                    alert('❌ Network error: Could not submit test data.');
+                    submitBtn.textContent = 'Submit Test Data';
+                    submitBtn.disabled = false;
+                })
+                .finally(() => {
+                    setTimeout(() => {
+                        if (submitBtn.textContent === '✓ Submitted') {
+                            submitBtn.textContent = 'Submit Test Data';
+                            submitBtn.disabled = false;
+                        }
+                    }, 3000);
+                });
         }
 
         /**
@@ -904,30 +928,30 @@
             finalizeBtn.textContent = '⏳ Finalizing...';
 
             fetch('/simulator/{{ $vehicle->vin_number }}/finalize', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
-                    'Accept': 'application/json',
-                },
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    alert('✅ Vehicle Status Updated!\n\n' + data.message + '\n\nDownloading QC Report...');
-                    window.location.href = data.report_url;
-                } else {
-                    alert('❌ Error: ' + data.message);
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                        'Accept': 'application/json',
+                    },
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('✅ Vehicle Status Updated!\n\n' + data.message + '\n\nDownloading QC Report...');
+                        window.location.href = data.report_url;
+                    } else {
+                        alert('❌ Error: ' + data.message);
+                        finalizeBtn.disabled = false;
+                        finalizeBtn.textContent = 'Finalize & Download Report';
+                    }
+                })
+                .catch(error => {
+                    console.error('Finalize error:', error);
+                    alert('❌ Network error: Could not finalize test.');
                     finalizeBtn.disabled = false;
                     finalizeBtn.textContent = 'Finalize & Download Report';
-                }
-            })
-            .catch(error => {
-                console.error('Finalize error:', error);
-                alert('❌ Network error: Could not finalize test.');
-                finalizeBtn.disabled = false;
-                finalizeBtn.textContent = 'Finalize & Download Report';
-            });
+                });
         }
 
         /**
@@ -939,4 +963,5 @@
         });
     </script>
 </body>
+
 </html>
